@@ -34,7 +34,6 @@ const D=`서비스 소개|Overview
 팀 운영 기록|Team activity log
 팀 운영|Team
 주 메뉴|Main menu
-표시된 수치는 예시입니다.|Figures shown are examples.
 실행 환경, 자원, 데이터를 선택해 세션을 만들고 관리합니다.|Create and manage sessions by choosing environment, resources and data.
 실행 중인 세션에서 코드를 실행합니다.|Run code in an active session.
 데이터와 모델을 보관하는 저장 공간입니다.|Storage for your data and models.
@@ -99,7 +98,7 @@ AI 스타트업|AI startups
 3단계 · AI 반도체 확대|Stage 3 · More AI chips
 TPU·NPU 등 다양한 AI 반도체를 도입합니다.|Add more AI chips such as TPUs and NPUs.
 계획|Planned
-시스템 설계의 세부 사항입니다. 수치는 예시입니다.|Detailed system design. Figures are examples.
+시스템 설계의 세부 사항입니다.|Detailed system design.
 전체 구조|System layout
 분할 방식|Slicing method
 요청 경로|Request paths
@@ -203,7 +202,7 @@ Jupyter 트래픽|Jupyter traffic
 보냄|From
 받음|To
 내용|Details
-서버, 슬롯 배정, 세션 현황을 확인합니다. 수치는 예시입니다.|Monitor servers, slot allocation and sessions. Figures are examples.
+서버, 슬롯 배정, 세션 현황을 확인합니다.|Monitor servers, slot allocation and sessions.
 요약과 서버|Summary and servers
 임대 슬롯 점유|Slot occupancy
 세션 목록|Sessions
@@ -232,7 +231,7 @@ API 키 탭에서 활성 키를 선택하세요|Choose an active key on the Keys
 GPU (슬롯, 10슬롯 = 1장)|GPU (slots, 10 = 1 GPU)
 복제본당 GPU (슬롯)|GPU per replica (slots)
 GPU 한도 (슬롯)|GPU limit (slots)
-프로젝트별 GPU 한도, 사용자, 활동 기록을 관리합니다. 수치는 예시입니다.|Manage GPU limits, members and activity by project. Figures are examples.
+프로젝트별 GPU 한도, 사용자, 활동 기록을 관리합니다.|Manage GPU limits, members and activity by project.
 프로젝트·사용자|Projects and users
 프로젝트별 GPU 한도|GPU limit by project
 프로젝트별 사용량|Usage by project
