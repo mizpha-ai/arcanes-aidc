@@ -17,6 +17,7 @@ const R=[
 [/(\d+)분 (\d+)초/g,'$1m $2s'],[/ \/ (\d+)회$/g,' / $1 runs'],
 [/(오전|오후) (\d+:\d+:\d+)/g,(m,a,t)=>`${t} ${a==='오전'?'AM':'PM'}`],
 [/^(\d+)슬롯$/g,'$1 slots'],[/GPU ([\d.]+)장/g,(m,n)=>`${n} GPU${+n>1?'s':''}`],
+[/GPU 1슬롯/g,'GPU 1 slot'],
 [/GPU (\d+)슬롯/g,'GPU $1 slots'],
 [/· 사용 중/g,'· In use'],
 ];
@@ -27,7 +28,6 @@ GPU 슬라이싱|GPU slicing
 작업별 슬롯|Slots by workload
 학습 루프|Learning loop
 추진 단계|Roadmap
-휴머노이드 브레인|Humanoid Brain
 로봇의 두뇌 연산을 로봇, 건물 안 Pod, 데이터센터로 나누고, GPU 한 장을 10개 슬롯으로 쪼개 필요한 만큼 쓰는 구조입니다. 현재 설계 단계입니다.|A design that splits a robot brain across the robot, an in-building pod and a data center, and divides each GPU into 10 slots so each job gets what it needs. Currently at design stage.
 안전 제어는 로봇 안에|Safety control stays on board
 균형, 관절, 정지 같은 실시간 제어는 통신에 의존하지 않습니다. 네트워크가 끊겨도 로봇은 안전하게 멈출 수 있어야 합니다.|Balance, joints and stopping never depend on the network. If the link drops, the robot must still be able to stop safely.
@@ -35,10 +35,8 @@ GPU 슬라이싱|GPU slicing
 학습, 시뮬레이션, 검증처럼 기다릴 수 있는 일은 10슬롯 GPU에서 처리해 장비를 쉬지 않게 씁니다.|Work that can wait, such as training, simulation and verification, runs on 10-slot GPUs so hardware is not left idle.
 검증한 버전만 현장에|Only verified versions ship
 새 모델은 시뮬레이션과 반복 시험을 거쳐 기준을 통과한 경우에만 배포하고, 언제든 이전 버전으로 되돌립니다.|A new model ships only after simulation and repeated trials meet the bar, and it can be rolled back at any time.
-맡는 일|What it does
 반응 속도 (설계 목표)|Response (design target)
 연결이 끊기면|If the link drops
-1. 로봇 온보드|1. On board
 로봇 내부|Inside the robot
 균형과 관절 제어, 손동작 정책, 충돌 회피|Balance and joint control, hand policy, collision avoidance
 0.01초 이하 주기|Cycles of 0.01 s or less
@@ -47,7 +45,6 @@ GPU 슬라이싱|GPU slicing
 장면 이해 보조, 작업 순서 계획, 현장 데이터 저장|Scene understanding support, task planning, on-site data storage
 1초 안팎|About 1 s
 받아 둔 계획까지만 수행 후 대기|Finishes the plan it has, then waits
-3. 중앙 AIDC|3. Central AIDC
 모델 학습, 대규모 시뮬레이션, 검증|Model training, large-scale simulation, verification
 수 시간에서 수 일|Hours to days
 현장 동작에는 영향 없음|No effect on field operation
@@ -127,7 +124,6 @@ Pod를 두고 제한된 작업부터 실물로 확인합니다.|Place a pod and 
 실물 검증을 통과해야 배포|Require a real-hardware check before release
 영상에 사람이 찍힘|People appear in video
 건물 안 저장, 비식별 처리, 보관 기간 제한|Store on site, de-identify and limit retention
-Arcanes Pods 보기|See Arcanes Pods
 Pod 구성|Inside a pod
 슬롯 배분|Slot allocation
 사용 방법|How to use
@@ -213,9 +209,50 @@ GPU를 한 장 통째로 받는 것과 무엇이 다른가요?|How is a slot dif
 모델 크기와 GPU 메모리에 따라 다릅니다. PoC에서 입주사가 쓰려는 모델로 직접 확인합니다.|It depends on model size and GPU memory. The PoC tests the models tenants actually want to use.
 지금 신청할 수 있나요?|Can I apply now?
 아직 운영 전이며 PoC 참여를 준비하는 단계입니다.|The service is not running yet; we are preparing the PoC.
-휴머노이드 브레인 보기|See Humanoid Brain
 로봇, Pod, 데이터센터 3계층 구성 그림|Three layers: robot, pod and data center
 Pod 한 대를 입주사 20곳이 나눠 쓰는 그림|One pod shared by 20 tenant companies
+GPU 1슬롯|GPU 1 slot
+GPU 2슬롯|GPU 2 slots
+GPU 10슬롯|GPU 10 slots
+2슬롯|2 slots
+10슬롯|10 slots
+GPU 0.2장 · Pods 입주사의 시작 단위|0.2 GPU · where a Pods tenant starts
+GPU 1장 · 모델 미세조정|1 GPU · model fine-tuning
+GPU 4장 · 대규모 시뮬레이션|4 GPUs · large-scale simulation
+콘솔에서 고를 수 있는 단위는 1·2·5·10·20·40슬롯입니다.|The console offers 1, 2, 5, 10, 20 and 40 slots.
+로봇의 두뇌 연산을 로봇 안에서만 처리하기 어렵다|A robot cannot easily run all of its brain compute on board
+휴머노이드 브레인|Humanoid Brain
+· 로봇, 건물 안 Pod, 데이터센터가 연산을 분담 (설계 단계)|· Robot, in-building pod and data center share the compute (design stage)
+GPU 슬롯 공급 · 로컬 LLM 환경 · 운영 콘솔 · Arcanes Pods · 휴머노이드 브레인|GPU slots · Local LLM environment · Operations console · Arcanes Pods · Humanoid Brain
+Arcanes Pods PoC(입주사 약 20곳)로 슬롯 단위 이용을 검증하고, 휴머노이드 브레인의 기준선을 측정합니다.|Validate slot-based use through an Arcanes Pods PoC with about 20 tenants, and measure the Humanoid Brain baseline.
+입주사 담당자 A(예시)|Tenant A contact (example)
+공장, 병원, 지역의 여러 건물|Factories, hospitals, several buildings in a region
+Arcanes Pod와 엣지 데이터센터의 차이|Arcanes Pod vs. edge data center
+엣지 데이터센터|Edge data center
+공유오피스 등 건물 안|Inside a building such as a shared office
+지역 거점 (컨테이너형)|Regional site (containerized)
+규모 (설계 예시)|Size (design example)
+GPU 4장 · 40슬롯|4 GPUs · 40 slots
+GPU 128장 · 1,280슬롯|128 GPUs · 1,280 slots
+쓰는 곳|Who uses it
+같은 건물의 입주사|Tenants in the same building
+주변의 여러 건물과 고객|Several nearby buildings and customers
+맡는 일|What it does
+입주사의 로컬 LLM, 로봇의 작업 계획 보조|Tenant local LLMs and robot task planning support
+Pod보다 큰 추론 처리|Inference larger than a pod can handle
+Arcanes Pods 보기|View Arcanes Pods
+휴머노이드 브레인 보기|View Humanoid Brain
+전체 3계층|Three tiers
+1. 로봇 온보드|1. On board
+2. Arcanes Pod|2. Arcanes Pod
+3. 중앙 AIDC|3. Central AIDC
+균형, 관절 제어, 정지 같은 실시간 제어를 로봇 안에서 처리합니다.|Balance, joint control and stopping run inside the robot.
+건물 안에서 장면 이해를 돕고 작업 순서를 계획합니다. 입주사의 로컬 LLM도 실행합니다.|Supports scene understanding and plans tasks inside the building. Also runs tenant local LLMs.
+모델 학습, 대규모 시뮬레이션, 검증을 처리합니다.|Handles model training, large-scale simulation and verification.
+아래 2~4번은 Pod와 중앙 AIDC의 GPU 서버를 운영하는 소프트웨어 구조입니다. 로봇 안의 실시간 제어는 포함하지 않습니다.|Sections 2 to 4 cover the software that runs GPU servers in pods and the central AIDC. Real-time control inside the robot is not included.
+GPU 한 장을 소프트웨어 방식으로 10개 슬롯으로 나눕니다. 1슬롯은 GPU 0.1장입니다. 선택 단위는 1·2·5·10·20·40슬롯입니다.|Software splits one GPU into 10 slots, so 1 slot is 0.1 GPU. You can choose 1, 2, 5, 10, 20 or 40 slots.
+로봇의 실시간 제어는 공유 GPU에 올리지 않습니다. 민감한 작업에는 전용 GPU를 배정합니다.|Robot real-time control never runs on a shared GPU. Sensitive jobs get a dedicated GPU.
+전체는 로봇 온보드, Arcanes Pod, 중앙 AIDC의 3계층입니다. 아래 표는 Pod와 중앙 AIDC의 GPU 서버를 운영하는 소프트웨어 구조입니다.|The system has three tiers: on board, Arcanes Pod and central AIDC. The table below covers the software that runs GPU servers in pods and the central AIDC.
 전체 계층|All layers
 계층 선택|Choose a layer
 계층이나 구성 요소를 누르면 설명이 바로 아래에 나옵니다.|Tap a layer or a component to see its details right below.
@@ -423,7 +460,7 @@ CPU 할당|CPU assigned
 예시 데이터 초기화|Reset example data
 세션 생성 → 모델 배포 → 복제본 확장 → 반납 순서로 보여 줍니다|Shows: create session → deploy model → scale out → release
 1/4 연산 세션 생성 (GPU 5슬롯)|1/4 Create a session (5 GPU slots)
-2/4 추론 서비스 배포 (GPU 3슬롯)|2/4 Deploy an inference service (3 GPU slots)
+2/4 추론 서비스 배포 (GPU 2슬롯)|2/4 Deploy an inference service (2 GPU slots)
 3/4 복제본 확장|3/4 Add a replica
 4/4 시연 자원 반납|4/4 Release demo resources
 API 키 탭에서 활성 키를 선택하세요|Choose an active key on the Keys tab
