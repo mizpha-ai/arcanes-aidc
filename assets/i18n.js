@@ -21,7 +21,203 @@ const R=[
 [/· 사용 중/g,'· In use'],
 ];
 /* 문장과 낱말 */
-const D=`서비스 소개|Overview
+const D=`개요|Summary
+3계층 구조|Three layers
+GPU 슬라이싱|GPU slicing
+작업별 슬롯|Slots by workload
+학습 루프|Learning loop
+추진 단계|Roadmap
+휴머노이드 브레인|Humanoid Brain
+로봇의 두뇌 연산을 로봇, 건물 안 Pod, 데이터센터로 나누고, GPU 한 장을 10개 슬롯으로 쪼개 필요한 만큼 쓰는 구조입니다. 현재 설계 단계입니다.|A design that splits a robot brain across the robot, an in-building pod and a data center, and divides each GPU into 10 slots so each job gets what it needs. Currently at design stage.
+안전 제어는 로봇 안에|Safety control stays on board
+균형, 관절, 정지 같은 실시간 제어는 통신에 의존하지 않습니다. 네트워크가 끊겨도 로봇은 안전하게 멈출 수 있어야 합니다.|Balance, joints and stopping never depend on the network. If the link drops, the robot must still be able to stop safely.
+무거운 연산은 나눠 쓰는 GPU에|Heavy compute on shared GPUs
+학습, 시뮬레이션, 검증처럼 기다릴 수 있는 일은 10슬롯 GPU에서 처리해 장비를 쉬지 않게 씁니다.|Work that can wait, such as training, simulation and verification, runs on 10-slot GPUs so hardware is not left idle.
+검증한 버전만 현장에|Only verified versions ship
+새 모델은 시뮬레이션과 반복 시험을 거쳐 기준을 통과한 경우에만 배포하고, 언제든 이전 버전으로 되돌립니다.|A new model ships only after simulation and repeated trials meet the bar, and it can be rolled back at any time.
+맡는 일|What it does
+반응 속도 (설계 목표)|Response (design target)
+연결이 끊기면|If the link drops
+1. 로봇 온보드|1. On board
+로봇 내부|Inside the robot
+균형과 관절 제어, 손동작 정책, 충돌 회피|Balance and joint control, hand policy, collision avoidance
+0.01초 이하 주기|Cycles of 0.01 s or less
+혼자 동작하고 안전 정지 가능|Keeps running and can stop safely
+로봇이 일하는 건물 안|In the building where the robot works
+장면 이해 보조, 작업 순서 계획, 현장 데이터 저장|Scene understanding support, task planning, on-site data storage
+1초 안팎|About 1 s
+받아 둔 계획까지만 수행 후 대기|Finishes the plan it has, then waits
+3. 중앙 AIDC|3. Central AIDC
+모델 학습, 대규모 시뮬레이션, 검증|Model training, large-scale simulation, verification
+수 시간에서 수 일|Hours to days
+현장 동작에는 영향 없음|No effect on field operation
+참고: 업계의 이중 구조|Reference: the dual-system pattern
+Figure의 Helix는 장면과 언어를 이해하는 느린 모델(초당 7~9회)과 동작을 만드는 빠른 모델(초당 200회)을 나누며, 두 모델 모두 로봇 안에서 실행한다고 밝혔습니다. 위의 2계층은 온보드 모델을 대체하지 않고 보조하는 역할입니다.|Figure describes Helix as a slow model for scenes and language (7 to 9 Hz) and a fast model for motion (200 Hz), both running on board. Layer 2 above assists the on-board models and does not replace them.
+Arcanes의 10슬롯은 CUDA 기반으로 GPU 사용 시간을 나누는 소프트웨어 분할(타임슬라이싱)입니다. NVIDIA의 하드웨어 분할 기능인 MIG와는 방식이 다릅니다.|Arcanes 10-slot slicing is a software split that time-shares a GPU on CUDA. It works differently from NVIDIA MIG, which partitions the hardware.
+Arcanes 10슬롯 (소프트웨어)|Arcanes 10-slot (software)
+NVIDIA MIG (하드웨어)|NVIDIA MIG (hardware)
+나누는 방식|How it splits
+GPU 사용 시간을 번갈아 배정|Takes turns on GPU time
+연산부와 메모리를 물리적으로 구획|Physically partitions cores and memory
+분할 단위|Granularity
+GPU당 10슬롯|10 slots per GPU
+A100·H100 기준 GPU당 최대 7개|Up to 7 per GPU on A100 and H100
+메모리 격리|Memory isolation
+하드웨어 격리 없음. 사용량 관리 필요|No hardware isolation; usage must be managed
+구획마다 전용 메모리|Dedicated memory per partition
+처리 시간|Latency
+함께 쓰는 작업에 따라 흔들릴 수 있음|Can vary with neighbouring jobs
+비교적 일정|Comparatively steady
+설계 원칙: 로봇의 실시간 제어는 공유 GPU에 올리지 않습니다.|Design rule: real-time robot control never runs on a shared GPU.
+작업 종류|Workload
+슬롯 (설계 예시)|Slots (design example)
+실행 위치|Runs at
+우선순위|Priority
+장면 이해와 작업 계획 보조|Scene understanding and task planning
+높음: 슬롯 예약|High: reserved
+새 모델 검증 실행|Verification runs for new models
+중앙 AIDC|Central AIDC
+보통|Normal
+시연 데이터 정제와 라벨 보조|Cleaning and labelling demonstrations
+Pod 또는 중앙|Pod or central
+낮음: 남는 시간 활용|Low: uses spare time
+모방학습 미세조정|Imitation-learning fine-tuning
+10 (GPU 1장)|10 (one GPU)
+예약 실행|Scheduled
+대규모 시뮬레이션과 강화학습|Large-scale simulation and RL
+20~40 (GPU 2~4장)|20 to 40 (2 to 4 GPUs)
+수집|Collect
+사람의 시연과 로봇 실행 기록을 모읍니다.|Gather human demonstrations and robot logs.
+정제|Curate
+실패 구간을 표시하고 개인정보를 지웁니다.|Mark failures and remove personal data.
+학습|Train
+10슬롯 이상을 예약해 모델을 미세조정합니다.|Reserve 10 slots or more to fine-tune.
+시뮬레이션|Simulate
+실물에 올리기 전에 가상 환경에서 거릅니다.|Filter out bad versions before real hardware.
+검증|Verify
+같은 과제를 반복해 이전 버전과 비교합니다.|Repeat the same tasks and compare with the previous version.
+기준을 통과한 버전만 배포하고 되돌릴 수 있게 둡니다.|Ship only passing versions, with rollback.
+배포 전 확인 항목|Checks before release
+확인 항목 (설계안)|Check (proposed)
+보는 것|What we look at
+성공률|Success rate
+같은 과제를 반복했을 때 성공한 비율|Share of successful repeats of the same task
+작업 시간|Cycle time
+한 번 완료하는 데 걸린 시간|Time to finish one run
+힘 초과|Force violations
+정해 둔 힘 한계를 넘긴 횟수|Times the force limit was exceeded
+실패 후 회복|Recovery
+놓치거나 어긋난 뒤 스스로 다시 해낸 비율|Share of slips the robot fixes by itself
+설계 (현재)|Design (now)
+3계층 구조와 슬롯 배분 규칙을 정합니다.|Fix the three layers and the slot rules.
+기준선 측정|Baseline
+시뮬레이션과 정해 둔 작업 과제로 출발점을 잽니다.|Measure the starting point in simulation and on a fixed set of tasks.
+현장 연동 PoC|Field PoC
+Pod를 두고 제한된 작업부터 실물로 확인합니다.|Place a pod and verify narrow tasks on real hardware.
+확장|Scale
+검증된 작업과 현장 수를 늘립니다.|Add verified tasks and sites.
+위험과 대응|Risks and responses
+위험|Risk
+대응|Response
+시분할로 처리 시간이 흔들림|Time-slicing makes latency vary
+실시간 제어는 온보드에 두고, 계획 추론은 슬롯을 예약|Keep real-time control on board and reserve slots for planning
+한 작업이 GPU 메모리를 과다 사용|One job takes too much GPU memory
+작업별 메모리 상한 관리 기능 개발, 중요한 작업은 전용 GPU|Build per-job memory caps; give critical jobs a dedicated GPU
+시뮬레이션과 실물의 차이|Gap between simulation and reality
+실물 검증을 통과해야 배포|Require a real-hardware check before release
+영상에 사람이 찍힘|People appear in video
+건물 안 저장, 비식별 처리, 보관 기간 제한|Store on site, de-identify and limit retention
+Arcanes Pods 보기|See Arcanes Pods
+Pod 구성|Inside a pod
+슬롯 배분|Slot allocation
+사용 방법|How to use
+도입 절차|Setup steps
+PoC 계획|PoC plan
+데이터와 운영|Data and ops
+자주 묻는 질문|FAQ
+공유오피스와 건물 안에 두는 소형 AI 데이터센터 단위입니다. 입주사가 GPU를 사지 않고 슬롯 단위로 나눠 씁니다. 현재 PoC를 준비하는 단계입니다.|A small AI data center unit placed inside shared offices and buildings. Tenants share GPUs by the slot instead of buying them. Currently preparing a PoC.
+가까이에 둡니다|Close to the team
+같은 건물 안에서 처리해 데이터를 밖으로 보내지 않는 구성을 목표로 합니다.|Processing happens in the same building, with the aim of keeping data inside.
+필요한 만큼 씁니다|Only what you need
+입주사 1곳당 2슬롯에서 시작하고, 작업이 커지면 슬롯을 늘립니다.|Each tenant starts with 2 slots and adds more as work grows.
+바로 시작합니다|Ready to start
+로컬 LLM 실행 환경과 콘솔을 함께 제공해 팀이 직접 구축할 부담을 줄입니다.|A local LLM runtime and console come together, so teams do not build their own stack.
+정하는 기준|How it is sized
+GPU 서버|GPU server
+모델 실행과 학습|Runs and trains models
+입주사 수와 슬롯 합계|Tenant count and total slots
+건물 내부 접속과 외부 회선 분리|Separates in-building access from the outside line
+건물 배선과 보안 요건|Building cabling and security needs
+저장 장치|Storage
+모델과 데이터 폴더 보관|Holds model and data folders
+입주사별 용량|Capacity per tenant
+소프트웨어|Software
+로컬 LLM 런타임, 세션, 사용량 관리|Local LLM runtime, sessions, usage tracking
+이용 방식|Way of use
+전력과 냉각|Power and cooling
+장비 전원 공급과 발열 처리|Powers the equipment and removes heat
+현장 실사 후 결정|Decided after a site survey
+계산 예시: 입주사 20곳이 2슬롯씩 쓰면 40슬롯이며, GPU 4장에 해당합니다. 장애에 대비한 여유분은 별도입니다.|Example: 20 tenants with 2 slots each make 40 slots, the equivalent of 4 GPUs. Spare capacity for failures is extra.
+방식|Mode
+누구에게|For whom
+슬롯 (예시)|Slots (example)
+바로 쓰기|Use
+GPU를 다뤄 본 적 없는 팀|Teams new to GPUs
+로컬 LLM을 대화창이나 API로 사용|Use a local LLM by chat or API
+개발하기|Build
+서비스를 만드는 팀|Teams building a product
+세션을 열어 코드 실행과 모델 서빙|Open sessions to run code and serve models
+학습하기|Train
+모델을 직접 학습하는 팀|Teams training models
+시간을 예약해 GPU 단위로 사용|Reserve time and use whole GPUs
+10 이상|10 or more
+현장 실사|Survey
+공간, 전력, 냉각, 소음, 배선을 확인합니다.|Check space, power, cooling, noise and cabling.
+설계|Design
+입주사 수요에 맞춰 GPU와 저장 용량을 정합니다.|Size GPUs and storage to tenant demand.
+설치|Install
+장비를 설치하고 접속과 보안을 점검합니다.|Install, then test access and security.
+계정 발급|Accounts
+입주사별 프로젝트와 슬롯 한도를 만듭니다.|Create a project and slot limit per tenant.
+운영|Operate
+사용량을 보고 슬롯을 다시 배분합니다.|Review usage and rebalance slots.
+입주사 약 20곳과 함께하는 PoC를 계획하고 있습니다. 일정과 장소, 비용은 협의 후 정합니다.|We plan a PoC with about 20 tenant companies. Schedule, site and cost will be agreed later.
+확인할 것|What we measure
+방법|How
+판단하는 질문|Question it answers
+슬롯 사용률|Slot utilisation
+콘솔 사용 기록|Console usage logs
+2슬롯 기본값이 적절한가|Is 2 slots the right default?
+대기 시간|Wait time
+세션 요청부터 시작까지|From request to session start
+GPU가 부족한 시간대가 있는가|Are there hours when GPUs run short?
+응답 속도|Response speed
+LLM 응답 지연 측정|LLM latency measurements
+함께 써도 쓸 만한가|Is it still usable when shared?
+지속 이용 의사|Intent to continue
+입주사 설문과 면담|Tenant survey and interviews
+유료 서비스로 이어지는가|Would tenants pay for it?
+영역|Area
+원칙|Principle
+데이터 위치|Data location
+모델과 입력 자료를 건물 안 장비에 저장|Store models and inputs on equipment in the building
+계정 분리|Accounts
+입주사별 프로젝트, 폴더, API 키를 분리|Separate projects, folders and API keys per tenant
+GPU 공유의 한계|Limits of sharing
+소프트웨어 분할은 하드웨어 격리가 아니므로, 민감한 작업은 전용 GPU 배정|Software slicing is not hardware isolation, so sensitive work gets a dedicated GPU
+점검|Maintenance
+원격 감시와 정기 방문 점검|Remote monitoring and scheduled visits
+GPU를 한 장 통째로 받는 것과 무엇이 다른가요?|How is a slot different from a whole GPU?
+슬롯은 GPU 사용 시간의 10분의 1을 나눠 받는 방식입니다. 항상 일정한 속도가 필요하면 GPU 단위 예약이 맞습니다.|A slot is a tenth of a GPU in time share. If you need steady speed at all times, reserve a whole GPU.
+2슬롯으로 어떤 모델까지 돌릴 수 있나요?|What models fit in 2 slots?
+모델 크기와 GPU 메모리에 따라 다릅니다. PoC에서 입주사가 쓰려는 모델로 직접 확인합니다.|It depends on model size and GPU memory. The PoC tests the models tenants actually want to use.
+지금 신청할 수 있나요?|Can I apply now?
+아직 운영 전이며 PoC 참여를 준비하는 단계입니다.|The service is not running yet; we are preparing the PoC.
+휴머노이드 브레인 보기|See Humanoid Brain
+로봇, Pod, 데이터센터 3계층 구성 그림|Three layers: robot, pod and data center
+Pod 한 대를 입주사 20곳이 나눠 쓰는 그림|One pod shared by 20 tenant companies
+설계 렌더링|design rendering
+서비스 소개|Overview
 구성도 보기|View architecture
 구성도|Architecture
 고객 콘솔 열기|Open console
@@ -51,6 +247,8 @@ GPU 한 장당 슬롯|Slots per GPU
 현재 단계|Current stage
 사업 준비 중|Pre-launch
 회사 소개|Company
+Arcanes AIDC 둘러보기|Explore Arcanes AIDC
+둘러보기|Explore
 이용 대상|Who it's for
 이용 절차|How it works
 향후 일정|Roadmap
@@ -607,7 +805,7 @@ const en=s=>{if(!HAN.test(s))return s;const t=s.trim(),hit=D.find(p=>p[0]===t);i
  for(const[a,b]of R)s=s.replace(a,b);for(const[a,b]of D){if(!HAN.test(s))break;s=s.split(a).join(b)}return s};
 let lang='en';try{if(localStorage.getItem('arcanes-lang')==='ko')lang='ko'}catch(e){}
 const IMG={'assets/llm.webp':'assets/llm-en.webp','assets/console.webp':'assets/console-en.webp'};
-const ATTR=['aria-label','title','placeholder'],seen=new WeakMap();
+const ATTR=['aria-label','title','placeholder','alt'],seen=new WeakMap();
 /* 원문(한글)을 기억해 두고 언어에 맞게 씀 */
 function put(node,key,get,set){const m=seen.get(node)||seen.set(node,{}).get(node),now=get();if(now==null)return;
  let r=m[key];if(!r||now!==r.out)r=m[key]={ko:now};r.out=lang==='en'?(key==='src'?IMG[r.ko]||r.ko:en(r.ko)):r.ko;if(now!==r.out)set(r.out)}
