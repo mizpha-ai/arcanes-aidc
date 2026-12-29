@@ -216,6 +216,10 @@ GPU를 한 장 통째로 받는 것과 무엇이 다른가요?|How is a slot dif
 휴머노이드 브레인 보기|See Humanoid Brain
 로봇, Pod, 데이터센터 3계층 구성 그림|Three layers: robot, pod and data center
 Pod 한 대를 입주사 20곳이 나눠 쓰는 그림|One pod shared by 20 tenant companies
+전체 계층|All layers
+계층 선택|Choose a layer
+계층이나 구성 요소를 누르면 설명이 바로 아래에 나옵니다.|Tap a layer or a component to see its details right below.
+현재 단계의 구성 요소는 위 배치에서 민트색으로 표시됩니다.|Components in the current step are shown in mint above.
 설계 렌더링|design rendering
 서비스 소개|Overview
 구성도 보기|View architecture
