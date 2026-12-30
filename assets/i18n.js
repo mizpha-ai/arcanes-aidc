@@ -28,7 +28,7 @@ GPU 슬라이싱|GPU slicing
 작업별 슬롯|Slots by workload
 학습 루프|Learning loop
 추진 단계|Roadmap
-로봇의 두뇌 연산을 로봇, 건물 안 Pod, 데이터센터로 나누고, GPU 한 장을 10개 슬롯으로 쪼개 필요한 만큼 쓰는 구조입니다. 현재 설계 단계입니다.|A design that splits a robot brain across the robot, an in-building pod and a data center, and divides each GPU into 10 slots so each job gets what it needs. Currently at design stage.
+로봇의 두뇌 연산을 로봇, 건물 안 현장 서버, 데이터센터로 나누고, GPU 한 장을 10개 슬롯으로 쪼개 필요한 만큼 쓰는 구조입니다. 현재 설계 단계입니다.|A design that splits a robot brain across the robot, an on-site server in the building and a data center, and divides each GPU into 10 slots so each job gets what it needs. Currently at design stage.
 안전 제어는 로봇 안에|Safety control stays on board
 균형, 관절, 정지 같은 실시간 제어는 통신에 의존하지 않습니다. 네트워크가 끊겨도 로봇은 안전하게 멈출 수 있어야 합니다.|Balance, joints and stopping never depend on the network. If the link drops, the robot must still be able to stop safely.
 무거운 연산은 나눠 쓰는 GPU에|Heavy compute on shared GPUs
@@ -71,12 +71,13 @@ A100·H100 기준 GPU당 최대 7개|Up to 7 per GPU on A100 and H100
 실행 위치|Runs at
 우선순위|Priority
 장면 이해와 작업 계획 보조|Scene understanding and task planning
+현장 서버|On-site server
 높음: 슬롯 예약|High: reserved
 새 모델 검증 실행|Verification runs for new models
 중앙 AIDC|Central AIDC
 보통|Normal
 시연 데이터 정제와 라벨 보조|Cleaning and labelling demonstrations
-Pod 또는 중앙|Pod or central
+현장 또는 중앙|On-site or central
 낮음: 남는 시간 활용|Low: uses spare time
 모방학습 미세조정|Imitation-learning fine-tuning
 10 (GPU 1장)|10 (one GPU)
@@ -110,7 +111,7 @@ Pod 또는 중앙|Pod or central
 기준선 측정|Baseline
 시뮬레이션과 정해 둔 작업 과제로 출발점을 잽니다.|Measure the starting point in simulation and on a fixed set of tasks.
 현장 연동 PoC|Field PoC
-Pod를 두고 제한된 작업부터 실물로 확인합니다.|Place a pod and verify narrow tasks on real hardware.
+현장 서버를 두고 제한된 작업부터 실물로 확인합니다.|Place an on-site server and verify narrow tasks on real hardware.
 확장|Scale
 검증된 작업과 현장 수를 늘립니다.|Add verified tasks and sites.
 위험과 대응|Risks and responses
@@ -124,110 +125,34 @@ Pod를 두고 제한된 작업부터 실물로 확인합니다.|Place a pod and 
 실물 검증을 통과해야 배포|Require a real-hardware check before release
 영상에 사람이 찍힘|People appear in video
 건물 안 저장, 비식별 처리, 보관 기간 제한|Store on site, de-identify and limit retention
-Pod 구성|Inside a pod
-슬롯 배분|Slot allocation
-사용 방법|How to use
-도입 절차|Setup steps
-PoC 계획|PoC plan
-데이터와 운영|Data and ops
-자주 묻는 질문|FAQ
-공유오피스와 건물 안에 두는 소형 AI 데이터센터 단위입니다. 입주사가 GPU를 사지 않고 슬롯 단위로 나눠 씁니다. 현재 PoC를 준비하는 단계입니다.|A small AI data center unit placed inside shared offices and buildings. Tenants share GPUs by the slot instead of buying them. Currently preparing a PoC.
-가까이에 둡니다|Close to the team
-같은 건물 안에서 처리해 데이터를 밖으로 보내지 않는 구성을 목표로 합니다.|Processing happens in the same building, with the aim of keeping data inside.
-필요한 만큼 씁니다|Only what you need
-입주사 1곳당 2슬롯에서 시작하고, 작업이 커지면 슬롯을 늘립니다.|Each tenant starts with 2 slots and adds more as work grows.
-바로 시작합니다|Ready to start
-로컬 LLM 실행 환경과 콘솔을 함께 제공해 팀이 직접 구축할 부담을 줄입니다.|A local LLM runtime and console come together, so teams do not build their own stack.
-정하는 기준|How it is sized
-GPU 서버|GPU server
-모델 실행과 학습|Runs and trains models
-입주사 수와 슬롯 합계|Tenant count and total slots
-건물 내부 접속과 외부 회선 분리|Separates in-building access from the outside line
-건물 배선과 보안 요건|Building cabling and security needs
-저장 장치|Storage
-모델과 데이터 폴더 보관|Holds model and data folders
-입주사별 용량|Capacity per tenant
-소프트웨어|Software
-로컬 LLM 런타임, 세션, 사용량 관리|Local LLM runtime, sessions, usage tracking
-이용 방식|Way of use
-전력과 냉각|Power and cooling
-장비 전원 공급과 발열 처리|Powers the equipment and removes heat
-현장 실사 후 결정|Decided after a site survey
-계산 예시: 입주사 20곳이 2슬롯씩 쓰면 40슬롯이며, GPU 4장에 해당합니다. 장애에 대비한 여유분은 별도입니다.|Example: 20 tenants with 2 slots each make 40 slots, the equivalent of 4 GPUs. Spare capacity for failures is extra.
-방식|Mode
-누구에게|For whom
-슬롯 (예시)|Slots (example)
-바로 쓰기|Use
-GPU를 다뤄 본 적 없는 팀|Teams new to GPUs
-로컬 LLM을 대화창이나 API로 사용|Use a local LLM by chat or API
-개발하기|Build
-서비스를 만드는 팀|Teams building a product
-세션을 열어 코드 실행과 모델 서빙|Open sessions to run code and serve models
-학습하기|Train
-모델을 직접 학습하는 팀|Teams training models
-시간을 예약해 GPU 단위로 사용|Reserve time and use whole GPUs
-10 이상|10 or more
-현장 실사|Survey
-공간, 전력, 냉각, 소음, 배선을 확인합니다.|Check space, power, cooling, noise and cabling.
-설계|Design
-입주사 수요에 맞춰 GPU와 저장 용량을 정합니다.|Size GPUs and storage to tenant demand.
-설치|Install
-장비를 설치하고 접속과 보안을 점검합니다.|Install, then test access and security.
-계정 발급|Accounts
-입주사별 프로젝트와 슬롯 한도를 만듭니다.|Create a project and slot limit per tenant.
-운영|Operate
-사용량을 보고 슬롯을 다시 배분합니다.|Review usage and rebalance slots.
-입주사 약 20곳과 함께하는 PoC를 계획하고 있습니다. 일정과 장소, 비용은 협의 후 정합니다.|We plan a PoC with about 20 tenant companies. Schedule, site and cost will be agreed later.
-확인할 것|What we measure
-방법|How
-판단하는 질문|Question it answers
-슬롯 사용률|Slot utilisation
-콘솔 사용 기록|Console usage logs
-2슬롯 기본값이 적절한가|Is 2 slots the right default?
-대기 시간|Wait time
-세션 요청부터 시작까지|From request to session start
-GPU가 부족한 시간대가 있는가|Are there hours when GPUs run short?
-응답 속도|Response speed
-LLM 응답 지연 측정|LLM latency measurements
-함께 써도 쓸 만한가|Is it still usable when shared?
-지속 이용 의사|Intent to continue
-입주사 설문과 면담|Tenant survey and interviews
-유료 서비스로 이어지는가|Would tenants pay for it?
-영역|Area
-원칙|Principle
-데이터 위치|Data location
-모델과 입력 자료를 건물 안 장비에 저장|Store models and inputs on equipment in the building
-계정 분리|Accounts
-입주사별 프로젝트, 폴더, API 키를 분리|Separate projects, folders and API keys per tenant
-GPU 공유의 한계|Limits of sharing
-소프트웨어 분할은 하드웨어 격리가 아니므로, 민감한 작업은 전용 GPU 배정|Software slicing is not hardware isolation, so sensitive work gets a dedicated GPU
-점검|Maintenance
-원격 감시와 정기 방문 점검|Remote monitoring and scheduled visits
-GPU를 한 장 통째로 받는 것과 무엇이 다른가요?|How is a slot different from a whole GPU?
-슬롯은 GPU 사용 시간의 10분의 1을 나눠 받는 방식입니다. 항상 일정한 속도가 필요하면 GPU 단위 예약이 맞습니다.|A slot is a tenth of a GPU in time share. If you need steady speed at all times, reserve a whole GPU.
-2슬롯으로 어떤 모델까지 돌릴 수 있나요?|What models fit in 2 slots?
-모델 크기와 GPU 메모리에 따라 다릅니다. PoC에서 입주사가 쓰려는 모델로 직접 확인합니다.|It depends on model size and GPU memory. The PoC tests the models tenants actually want to use.
-지금 신청할 수 있나요?|Can I apply now?
-아직 운영 전이며 PoC 참여를 준비하는 단계입니다.|The service is not running yet; we are preparing the PoC.
-로봇, Pod, 데이터센터 3계층 구성 그림|Three layers: robot, pod and data center
-Pod 한 대를 입주사 20곳이 나눠 쓰는 그림|One pod shared by 20 tenant companies
+로봇, 현장 서버, 데이터센터 3계층 구성 그림|Three layers: robot, on-site server and data center
+2. 현장 서버|2. On-site server
+건물 안에서 장면 이해를 돕고 작업 순서를 계획합니다. 로컬 LLM도 실행합니다.|Supports scene understanding and plans tasks inside the building. Also runs local LLMs.
+아래 2~3번은 현장 서버와 중앙 AIDC의 GPU 서버를 운영하는 소프트웨어 구조입니다. 로봇 안의 실시간 제어는 포함하지 않습니다.|Sections 2 and 3 cover the software that runs GPU servers on site and in the central AIDC. Real-time control inside the robot is not included.
+· 로봇, 건물 안 현장 서버, 데이터센터가 연산을 분담 (설계 단계)|· Robot, on-site server and data center share the compute (design stage)
+GPU 슬롯 공급 · 로컬 LLM 환경 · 운영 콘솔 · 휴머노이드 브레인|GPU slots · Local LLM environment · Operations console · Humanoid Brain
+전체는 로봇 온보드, 현장 서버, 중앙 AIDC의 3계층입니다. 아래 표는 현장 서버와 중앙 AIDC의 GPU 서버를 운영하는 소프트웨어 구조입니다.|The system has three tiers: on board, on-site server and central AIDC. The table below covers the software that runs GPU servers on site and in the central AIDC.
+팀 담당자 A(예시)|Team A contact (example)
+주요 구성 요소|Components
+분할 방식 자세히 보기|How slicing works
+예시: 2슬롯 = GPU 0.2장|Example: 2 slots = 0.2 GPU
+관련 내용|Related pages
+찾는 내용|Looking for
+있는 곳|Where to find it
+GPU 분할 방식과 MIG 비교|How GPU slicing works, compared with MIG
+휴머노이드 브레인 3번|Humanoid Brain, section 3
+구성도 3번|Architecture, section 3
 GPU 1슬롯|GPU 1 slot
 GPU 2슬롯|GPU 2 slots
 GPU 10슬롯|GPU 10 slots
 2슬롯|2 slots
 10슬롯|10 slots
-GPU 0.2장 · Pods 입주사의 시작 단위|0.2 GPU · where a Pods tenant starts
 GPU 1장 · 모델 미세조정|1 GPU · model fine-tuning
 GPU 4장 · 대규모 시뮬레이션|4 GPUs · large-scale simulation
 콘솔에서 고를 수 있는 단위는 1·2·5·10·20·40슬롯입니다.|The console offers 1, 2, 5, 10, 20 and 40 slots.
 로봇의 두뇌 연산을 로봇 안에서만 처리하기 어렵다|A robot cannot easily run all of its brain compute on board
 휴머노이드 브레인|Humanoid Brain
-· 로봇, 건물 안 Pod, 데이터센터가 연산을 분담 (설계 단계)|· Robot, in-building pod and data center share the compute (design stage)
-GPU 슬롯 공급 · 로컬 LLM 환경 · 운영 콘솔 · Arcanes Pods · 휴머노이드 브레인|GPU slots · Local LLM environment · Operations console · Arcanes Pods · Humanoid Brain
-Arcanes Pods PoC(입주사 약 20곳)로 슬롯 단위 이용을 검증하고, 휴머노이드 브레인의 기준선을 측정합니다.|Validate slot-based use through an Arcanes Pods PoC with about 20 tenants, and measure the Humanoid Brain baseline.
-입주사 담당자 A(예시)|Tenant A contact (example)
 공장, 병원, 지역의 여러 건물|Factories, hospitals, several buildings in a region
-Arcanes Pod와 엣지 데이터센터의 차이|Arcanes Pod vs. edge data center
 엣지 데이터센터|Edge data center
 공유오피스 등 건물 안|Inside a building such as a shared office
 지역 거점 (컨테이너형)|Regional site (containerized)
@@ -235,24 +160,16 @@ Arcanes Pod와 엣지 데이터센터의 차이|Arcanes Pod vs. edge data center
 GPU 4장 · 40슬롯|4 GPUs · 40 slots
 GPU 128장 · 1,280슬롯|128 GPUs · 1,280 slots
 쓰는 곳|Who uses it
-같은 건물의 입주사|Tenants in the same building
 주변의 여러 건물과 고객|Several nearby buildings and customers
 맡는 일|What it does
-입주사의 로컬 LLM, 로봇의 작업 계획 보조|Tenant local LLMs and robot task planning support
-Pod보다 큰 추론 처리|Inference larger than a pod can handle
-Arcanes Pods 보기|View Arcanes Pods
 휴머노이드 브레인 보기|View Humanoid Brain
 전체 3계층|Three tiers
 1. 로봇 온보드|1. On board
-2. Arcanes Pod|2. Arcanes Pod
 3. 중앙 AIDC|3. Central AIDC
 균형, 관절 제어, 정지 같은 실시간 제어를 로봇 안에서 처리합니다.|Balance, joint control and stopping run inside the robot.
-건물 안에서 장면 이해를 돕고 작업 순서를 계획합니다. 입주사의 로컬 LLM도 실행합니다.|Supports scene understanding and plans tasks inside the building. Also runs tenant local LLMs.
 모델 학습, 대규모 시뮬레이션, 검증을 처리합니다.|Handles model training, large-scale simulation and verification.
-아래 2~4번은 Pod와 중앙 AIDC의 GPU 서버를 운영하는 소프트웨어 구조입니다. 로봇 안의 실시간 제어는 포함하지 않습니다.|Sections 2 to 4 cover the software that runs GPU servers in pods and the central AIDC. Real-time control inside the robot is not included.
 GPU 한 장을 소프트웨어 방식으로 10개 슬롯으로 나눕니다. 1슬롯은 GPU 0.1장입니다. 선택 단위는 1·2·5·10·20·40슬롯입니다.|Software splits one GPU into 10 slots, so 1 slot is 0.1 GPU. You can choose 1, 2, 5, 10, 20 or 40 slots.
 로봇의 실시간 제어는 공유 GPU에 올리지 않습니다. 민감한 작업에는 전용 GPU를 배정합니다.|Robot real-time control never runs on a shared GPU. Sensitive jobs get a dedicated GPU.
-전체는 로봇 온보드, Arcanes Pod, 중앙 AIDC의 3계층입니다. 아래 표는 Pod와 중앙 AIDC의 GPU 서버를 운영하는 소프트웨어 구조입니다.|The system has three tiers: on board, Arcanes Pod and central AIDC. The table below covers the software that runs GPU servers in pods and the central AIDC.
 전체 계층|All layers
 계층 선택|Choose a layer
 계층이나 구성 요소를 누르면 설명이 바로 아래에 나옵니다.|Tap a layer or a component to see its details right below.
